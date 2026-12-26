@@ -131,12 +131,15 @@ addEventListener('scroll',()=>nav?.classList.toggle('scrolled',scrollY>30),{pass
 // Rotating text wheel
 const wheel=[...document.querySelectorAll('.text-wheel span')];let wi=0;if(wheel.length&&!reduceMotion)setInterval(()=>{wheel[wi].classList.remove('active');wheel[wi].classList.add('exit');wi=(wi+1)%wheel.length;wheel[wi].classList.remove('exit');wheel[wi].classList.add('active')},2200);
 
-// Canvas particles for a light animated background
+// Falling particles stay in the viewport as visitors scroll.
 (()=>{
-  const canvas=document.querySelector('.hero-canvas'), ctx=canvas?.getContext('2d');
+  const canvas=document.querySelector('.hero-canvas');
+  canvas?.classList.replace('hero-canvas','site-particles');
+  if(canvas)document.body.prepend(canvas);
+  const ctx=canvas?.getContext('2d');
   if(!ctx)return;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  let visible=false,frame=0,last=0,time=0,width,height,dots=[];
+  let frame=0,last=0,time=0,width,height,dots=[];
   function resize(){
     width=canvas.clientWidth;
     height=canvas.clientHeight;
@@ -144,9 +147,9 @@ const wheel=[...document.querySelectorAll('.text-wheel span')];let wi=0;if(wheel
     canvas.width=width*scale;
     canvas.height=height*scale;
     ctx.setTransform(scale,0,0,scale,0,0);
-    dots=Array.from({length:Math.min(34,Math.ceil(width/40))},(_,i)=>({
+    dots=Array.from({length:Math.min(48,Math.max(18,Math.ceil(width/30)))},(_,i)=>({
       x:Math.random()*width,y:Math.random()*height,phase:i*2.4,
-      speed:10+Math.random()*15,r:1+Math.random()*1.4,lime:i%4===0
+      speed:12+Math.random()*17,r:1.25+Math.random()*1.45,lime:i%3===0
     }));
   }
   function draw(now){
@@ -158,8 +161,8 @@ const wheel=[...document.querySelectorAll('.text-wheel span')];let wi=0;if(wheel
     for(const dot of dots){
       const x=dot.x+14*Math.sin(time*.55+dot.phase);
       const y=(dot.y+time*dot.speed)%(height+12)-6;
-      ctx.fillStyle=dot.lime?'#a5c928':'#21241c';
-      ctx.globalAlpha=dot.lime ? .85 : .26;
+      ctx.fillStyle=dot.lime?'#adc82e':'#21241c';
+      ctx.globalAlpha=dot.lime ? .64 : .28;
       ctx.beginPath();
       ctx.arc(x,y,dot.lime?dot.r+1:dot.r,0,Math.PI*2);
       ctx.fill();
@@ -167,12 +170,13 @@ const wheel=[...document.querySelectorAll('.text-wheel span')];let wi=0;if(wheel
   }
   function sync(){
     cancelAnimationFrame(frame);
+    last=0;
     ctx.clearRect(0,0,width,height);
-    if(visible&&!document.hidden&&!motion.matches)frame=requestAnimationFrame(draw);
+    if(!document.hidden&&!motion.matches)frame=requestAnimationFrame(draw);
   }
   resize();
   new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
+  sync();
   document.addEventListener('visibilitychange',sync);
   motion.addEventListener('change',sync);
 })();
@@ -214,6 +218,7 @@ body{background:var(--paper);color:var(--ink)}.nav{background:#e9e8e3ee;border-c
 </script><style>
 /* Lime editorial highlights */
 .section-title em,.intro-copy em{font-family:inherit;font-weight:inherit;font-style:normal;background:linear-gradient(transparent 58%,var(--accent) 58%,var(--accent) 88%,transparent 88%);padding:0 .06em;box-decoration-break:clone;-webkit-box-decoration-break:clone}.resume-link{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:12px 16px;background:var(--accent);color:var(--ink);border:1px solid var(--ink);border-radius:8px;font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;box-shadow:4px 4px 0 var(--ink);transition:transform .35s var(--curve),box-shadow .35s var(--curve),background .3s}.resume-link:hover{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);background:var(--accent)}.resume-link:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.site-particles{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .cursor{width:8px;height:8px}
 .cursor-ring{width:28px;height:28px;transition:opacity .2s,width .2s,height .2s,background .2s}
 .cursor-ring.hover{width:38px;height:38px}
